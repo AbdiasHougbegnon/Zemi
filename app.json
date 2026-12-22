@@ -1,25 +1,48 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "Zémi",
+    "slug": "zemi",
+    "scheme": "zemi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "app.zemi.mobile",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": ["fr"]
+      }
     },
     "android": {
+      "package": "app.zemi.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#ffc422",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-web-browser",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#ffc422" }],
+      ["expo-image-picker", {
+        "photosPermission": "Zémi utilise vos photos pour montrer le contenu du colis au voyageur.",
+        "cameraPermission": "Zémi utilise l'appareil photo pour photographier le contenu du colis.",
+        "microphonePermission": false
+      }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1c2366", "defaultChannel": "colis" }],
+      ["@stripe/stripe-react-native", { "merchantIdentifier": "merchant.app.zemi.mobile", "enableGooglePay": true }],
+      ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
   }
 }

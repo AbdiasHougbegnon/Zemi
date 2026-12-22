@@ -1,0 +1,31 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "zemi",
+  "db": { "major_version": 17 },
+  "auth": {
+    "enabled": true,
+    "site_url": "zemi://",
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "email": {
+      "enabled": true,
+      // L'adresse e-mail est prouvée par le code reçu.
+      "enable_confirmations": true,
+      "max_frequency": "30s",
+      // L'application attend 6 chiffres (src/app/sign-in.tsx).
+      "otp_length": 6,
+      "otp_expiry": 900,
+      "template": {
+        // Première connexion, puis connexions suivantes : le même e-mail.
+        "confirmation": { "subject": "Votre code Zémi", "content_path": "./supabase/templates/code.html" },
+        "magic_link": { "subject": "Votre code Zémi", "content_path": "./supabase/templates/code.html" }
+      }
+    }
+  },
+  // Appelées sans compte : chacune vérifie elle-même qui l'appelle.
+  "functions": {
+    "stripe-webhook": { "verify_jwt": false },
+    "worker": { "verify_jwt": false },
+    "return": { "verify_jwt": false }
+  }
+}

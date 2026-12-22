@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "allowImportingTsExtensions": true, "noEmit": true, "paths": { "@/*": ["../src/*"] } },
+  "include": ["**/*.ts", "../vitest.config.mts"],
+  "exclude": ["e2e/functions.ts"]
+}

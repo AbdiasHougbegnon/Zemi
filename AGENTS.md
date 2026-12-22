@@ -1,41 +1,24 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Zémi — consignes pour les agents
 
-## Expo has changed — do not trust your training data
+Application Expo (iPhone, Android) d'envoi de colis par voyageur, avec Supabase et Stripe. Textes et commentaires en français, code en anglais. Mise en service : `README.md`.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Expo change à chaque version
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Avant d'utiliser une API Expo, EAS ou React Native, lire la version de `expo` dans `package.json`, puis `https://docs.expo.dev/versions/v<majeure>.0.0/` ou l'index `https://docs.expo.dev/llms.txt`. Ne pas répondre de mémoire.
 
-## Commands
+- Ajouter un paquet : `npx expo install <paquet>`, jamais `npm install`.
+- Ne jamais créer `ios/` ni `android/` à la main : tout passe par `app.json`.
+- Écrans dans `src/app/` seulement ; le reste dans `src/features`, `src/ui`, `src/lib`.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Règles du projet
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+- **L'argent est décidé par le serveur.** Prix, frais et étapes viennent des fonctions SQL. Le téléphone n'écrit jamais dans les tables : il appelle une fonction (`rpc`).
+- Montants en centimes entiers. Tout virement ou remboursement passe par `money_jobs`, avec une clé d'idempotence.
+- Une migration déjà déployée ne se modifie pas : en ajouter une nouvelle.
+- `src/api/live.ts` et `src/api/demo.ts` suivent la même interface (`types.ts`) : changer les deux.
+- Une nouvelle erreur SQL (`raise exception 'code'`) a son message dans `src/domain/errors.ts`.
+- `stripe-webhook`, `worker` et `return` sont appelées sans compte (`verify_jwt: false`) et vérifient elles-mêmes l'appelant.
 
-Run lint and typecheck before declaring any task done.
+## Avant de dire que c'est fini
 
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+`npm run typecheck`, `npm run lint`, `npm test`, `npm run functions:check`. Si la base, les fonctions ou `src/api` changent : `npm run test:e2e` (Docker).
